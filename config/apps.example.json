@@ -1,0 +1,29 @@
+{
+  "apps": {
+    "youtube": {
+      "label": "YouTube",
+      "packages": {
+        "fireos": "com.amazon.firetv.youtube",
+        "androidtv": "com.google.android.youtube.tv",
+        "smarttube_fallback": "org.smarttube.stable"
+      }
+    },
+    "netflix": {
+      "label": "Netflix",
+      "packages": {
+        "fireos": "com.netflix.ninja",
+        "androidtv": "com.netflix.ninja"
+      }
+    },
+    "iptv": {
+      "label": "Live TV / IPTV",
+      "packages": {
+        "fireos": "com.example.iptv.player",
+        "androidtv": "com.example.iptv.player"
+      },
+      "apk_filename": "iptv-latest.apk",
+      "update_url": "",
+      "notes": "Update via adb install -r -d to preserve playlists when possible. Use RustDesk or ADB input if session expires."
+    }
+  }
+}

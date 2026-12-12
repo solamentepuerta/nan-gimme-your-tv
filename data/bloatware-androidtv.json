@@ -1,0 +1,98 @@
+{
+  "schema": 1,
+  "platform": "androidtv",
+  "description": "Curated Android TV / Google TV packages. risk=safe entries remove telemetry, diagnostics, print services and unused legacy media apps. risk=aggressive entries also remove Play Games, Meet, Photos and YouTube Music - only use when the user explicitly asks for them.",
+  "packages": [
+    {
+      "package": "com.google.android.feedback",
+      "name": "Google Feedback",
+      "category": "telemetry",
+      "risk": "safe",
+      "description": "Crash and usage feedback reporter that runs in the background."
+    },
+    {
+      "package": "com.google.android.partnersetup",
+      "name": "Google Partner Setup",
+      "category": "telemetry",
+      "risk": "safe",
+      "description": "OEM provisioning helper that phones home after setup is complete."
+    },
+    {
+      "package": "com.android.printspooler",
+      "name": "Print Spooler",
+      "category": "misc",
+      "risk": "safe",
+      "description": "Android print service. A TV never prints; pure dead weight."
+    },
+    {
+      "package": "com.google.android.videos",
+      "name": "Google Play Movies & TV",
+      "category": "media",
+      "risk": "safe",
+      "description": "Legacy Play Movies client, folded into the Play Store on current builds."
+    },
+    {
+      "package": "com.google.android.music",
+      "name": "Google Play Music",
+      "category": "media",
+      "risk": "safe",
+      "description": "Discontinued music app; safe to remove on every build."
+    },
+    {
+      "package": "com.google.android.tvrecommendations",
+      "name": "TV Recommendations",
+      "category": "ui",
+      "risk": "safe",
+      "description": "Fills the home screen with a recommendation row and a background sync job."
+    },
+    {
+      "package": "com.android.chrome",
+      "name": "Chrome",
+      "category": "misc",
+      "risk": "safe",
+      "description": "Phone-class browser shipped on some TV builds; awkward without a pointer."
+    },
+    {
+      "package": "com.google.android.apps.youtube.music",
+      "name": "YouTube Music",
+      "category": "media",
+      "risk": "aggressive",
+      "description": "Music streaming client. Disable only if nobody casts or plays music on the TV."
+    },
+    {
+      "package": "com.google.android.play.games",
+      "name": "Google Play Games",
+      "category": "misc",
+      "risk": "aggressive",
+      "description": "Games overlay and achievement service; useless on a TV without a controller."
+    },
+    {
+      "package": "com.google.android.apps.tachyon",
+      "name": "Google Meet (Duo)",
+      "category": "media",
+      "risk": "aggressive",
+      "description": "Video calling app that starts background services on boot."
+    },
+    {
+      "package": "com.google.android.apps.photos",
+      "name": "Google Photos",
+      "category": "media",
+      "risk": "aggressive",
+      "description": "Photo browser and backup service; rarely used on a television."
+    },
+    {
+      "package": "com.google.android.calendar",
+      "name": "Google Calendar",
+      "category": "misc",
+      "risk": "aggressive",
+      "description": "Calendar client with a sync adapter; safe to remove on a TV."
+    },
+    {
+      "package": "com.google.android.apps.docs",
+      "name": "Google Drive / Docs",
+      "category": "misc",
+      "risk": "aggressive",
+      "description": "Document suite; no practical use with a D-pad."
+    }
+  ]
+}

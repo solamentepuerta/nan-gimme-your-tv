@@ -1,0 +1,19 @@
+{
+  "default_device": "gran-tv",
+  "devices": {
+    "gran-tv": {
+      "name": "Living Room Fire TV Stick",
+      "platform": "fireos",
+      "ip": "192.168.1.50",
+      "adb_port": 5555,
+      "rustdesk_id": "123456789"
+    },
+    "bedroom-tv": {
+      "name": "Bedroom Android TV Box",
+      "platform": "androidtv",
+      "ip": "192.168.1.51",
+      "adb_port": 5555,
+      "rustdesk_id": ""
+    }
+  }
+}

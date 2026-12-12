@@ -1,0 +1,126 @@
+{
+  "schema": 1,
+  "platform": "fireos",
+  "description": "Curated Fire OS (Amazon Fire TV Stick) packages. risk=safe entries remove telemetry, diagnostics, ads and unused store apps without touching playback or remote access. risk=aggressive entries also block the Appstore, Prime Video or system updates - only use when the user explicitly asks for them.",
+  "packages": [
+    {
+      "package": "com.amazon.device.metrics",
+      "name": "Amazon Device Metrics",
+      "category": "telemetry",
+      "risk": "safe",
+      "description": "Uploads usage and engagement metrics to Amazon in the background."
+    },
+    {
+      "package": "com.amazon.device.logmanager",
+      "name": "Amazon Log Manager",
+      "category": "diagnostics",
+      "risk": "safe",
+      "description": "Collects and ships diagnostic logs; a steady background CPU/disk load."
+    },
+    {
+      "package": "com.amazon.device.crashmanager",
+      "name": "Amazon Crash Manager",
+      "category": "diagnostics",
+      "risk": "safe",
+      "description": "Captures and uploads crash reports. Not needed for normal viewing."
+    },
+    {
+      "package": "com.amazon.recess",
+      "name": "Amazon Recess",
+      "category": "telemetry",
+      "risk": "safe",
+      "description": "Background device telemetry reporting service."
+    },
+    {
+      "package": "com.amazon.tcomm.client",
+      "name": "Amazon TComm Client",
+      "category": "telemetry",
+      "risk": "safe",
+      "description": "Telemetry transport used to push device analytics off the stick."
+    },
+    {
+      "package": "com.amazon.tv.ottssocompanionapp",
+      "name": "Fire TV SSO Companion",
+      "category": "telemetry",
+      "risk": "safe",
+      "description": "Single-sign-on companion that keeps a background telemetry channel alive."
+    },
+    {
+      "package": "com.amazon.hedwig",
+      "name": "Amazon Hedwig",
+      "category": "ads",
+      "risk": "safe",
+      "description": "Promotional notification service. Disabling it removes home-screen ad popups."
+    },
+    {
+      "package": "com.amazon.shoptv.client",
+      "name": "Amazon Shopping TV",
+      "category": "shopping",
+      "risk": "safe",
+      "description": "The tiled Amazon Shopping app nobody opens on a TV."
+    },
+    {
+      "package": "com.amazon.imdb.tv.android.app",
+      "name": "Freevee (IMDb TV)",
+      "category": "media",
+      "risk": "safe",
+      "description": "Ad-supported streaming app; safe to remove if the household does not use it."
+    },
+    {
+      "package": "com.amazon.minitv.android.app",
+      "name": "Amazon MiniTV",
+      "category": "media",
+      "risk": "safe",
+      "description": "Regional ad-supported streaming app; unused in most households."
+    },
+    {
+      "package": "com.amazon.device.software.ota",
+      "name": "Fire OS OTA Updater",
+      "category": "ota",
+      "risk": "aggressive",
+      "description": "Automatic system updater. Disabling it pins the current Fire OS version so settings and sideloads are not reset by an update. Requires re-enabling to receive security patches."
+    },
+    {
+      "package": "com.amazon.device.software.ota.override",
+      "name": "Fire OS OTA Override",
+      "category": "ota",
+      "risk": "aggressive",
+      "description": "Companion service that can force an OTA past the updater block. Only disable together with the OTA updater."
+    },
+    {
+      "package": "com.amazon.tv.forcedotaupdater.v2",
+      "name": "Fire TV Forced OTA Updater",
+      "category": "ota",
+      "risk": "aggressive",
+      "description": "Forces mandatory Fire TV firmware updates; disabling it stops surprise reboots."
+    },
+    {
+      "package": "com.amazon.venezia",
+      "name": "Amazon Appstore",
+      "category": "store",
+      "risk": "aggressive",
+      "description": "Amazon app store. Removing it frees RAM but prevents installing or updating Amazon apps on-device."
+    },
+    {
+      "package": "com.amazon.avod",
+      "name": "Prime Video",
+      "category": "media",
+      "risk": "aggressive",
+      "description": "Amazon Prime Video client. Only disable if the household never watches Prime."
+    },
+    {
+      "package": "com.amazon.dcp",
+      "name": "Amazon Device Messaging",
+      "category": "service",
+      "risk": "aggressive",
+      "description": "Amazon device cloud messaging. Disabling it can break Appstore and Prime sign-in - keep enabled unless the device is fully offline."
+    },
+    {
+      "package": "com.amazon.dcp.contracts.library",
+      "name": "Amazon Device Messaging Contracts",
+      "category": "service",
+      "risk": "aggressive",
+      "description": "Schema library for Amazon device messaging; only disable alongside com.amazon.dcp."
+    }
+  ]
+}

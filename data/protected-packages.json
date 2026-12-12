@@ -1,0 +1,156 @@
+{
+  "schema": 1,
+  "description": "Packages that MUST NEVER be disabled, force-stopped permanently, or uninstalled. Remote access (RustDesk/Tailscale) keeps the TV reachable; launchers and settings keep the TV usable; the rest prevent a bricked or unusable device. scripts/tv.py hard-skips every entry in this file.",
+  "packages": [
+    {
+      "package": "com.carriez.flutter_hbb",
+      "name": "RustDesk",
+      "group": "remote-access",
+      "reason": "Primary visual remote control. Disabling it locks us out of the screen."
+    },
+    {
+      "package": "com.tailscale.ipn",
+      "name": "Tailscale",
+      "group": "remote-access",
+      "reason": "Off-LAN reachability. Disabling it strands the device outside the home network."
+    },
+    {
+      "package": "com.android.shell",
+      "name": "ADB Shell",
+      "group": "remote-access",
+      "reason": "The ADB shell itself. Disabling it permanently breaks all remote command execution."
+    },
+    {
+      "package": "com.amazon.tv.launcher",
+      "name": "Fire TV Launcher",
+      "group": "fireos",
+      "reason": "Fire OS home screen. Disabling it leaves the device with no usable interface."
+    },
+    {
+      "package": "com.amazon.tv.settings",
+      "name": "Fire TV Settings",
+      "group": "fireos",
+      "reason": "System settings UI. Without it Wi-Fi, display and ADB cannot be fixed on-device."
+    },
+    {
+      "package": "com.amazon.device.settings",
+      "name": "Fire OS Device Settings",
+      "group": "fireos",
+      "reason": "Core settings provider backing Settings and Developer Options."
+    },
+    {
+      "package": "com.amazon.ssm",
+      "name": "Amazon System Service Manager",
+      "group": "fireos",
+      "reason": "Core system service manager; disabling it can soft-brick Fire OS."
+    },
+    {
+      "package": "com.amazon.tv.oobe",
+      "name": "Fire TV Out-of-Box Experience",
+      "group": "fireos",
+      "reason": "Setup / recovery flow. Required to re-provision the device after a reset."
+    },
+    {
+      "package": "com.amazon.imp",
+      "name": "Amazon Identity Management",
+      "group": "fireos",
+      "reason": "Account authentication; disabling it signs out every Amazon app."
+    },
+    {
+      "package": "com.amazon.avod.media.playback",
+      "name": "Prime Video Playback Services",
+      "group": "fireos",
+      "reason": "Shared DRM/playback service used by Amazon media apps."
+    },
+    {
+      "package": "com.google.android.tvlauncher",
+      "name": "Android TV Launcher",
+      "group": "androidtv",
+      "reason": "Android TV home screen; disabling it leaves no usable interface."
+    },
+    {
+      "package": "com.google.android.apps.tv.launcherx",
+      "name": "Google TV Launcher",
+      "group": "androidtv",
+      "reason": "Google TV home screen on newer devices."
+    },
+    {
+      "package": "com.android.tv.settings",
+      "name": "Android TV Settings",
+      "group": "androidtv",
+      "reason": "System settings UI required to repair Wi-Fi, display and ADB."
+    },
+    {
+      "package": "com.google.android.gms",
+      "name": "Google Play Services",
+      "group": "google-play",
+      "reason": "Most TV apps and DRM playback depend on it; disabling crashes the UI."
+    },
+    {
+      "package": "com.google.android.gsf",
+      "name": "Google Services Framework",
+      "group": "google-play",
+      "reason": "Account and sync framework behind Play Services."
+    },
+    {
+      "package": "com.google.android.gsf.login",
+      "name": "Google Services Framework Login",
+      "group": "google-play",
+      "reason": "Account sign-in component of Google Services Framework."
+    },
+    {
+      "package": "com.android.vending",
+      "name": "Google Play Store",
+      "group": "google-play",
+      "reason": "Only path to update Play-installed apps such as Netflix and IPTV."
+    },
+    {
+      "package": "com.google.android.apps.mediashell",
+      "name": "Media Shell (Cast)",
+      "group": "google-play",
+      "reason": "Casting and media routing; required for remote playback and casting."
+    },
+    {
+      "package": "com.google.android.tungsten.setupwraith",
+      "name": "Android TV Setup",
+      "group": "androidtv",
+      "reason": "Device provisioning flow needed after a factory reset."
+    },
+    {
+      "package": "com.android.systemui",
+      "name": "System UI",
+      "group": "core",
+      "reason": "Status bar, overlays and system dialogs. Disabling it soft-bricks the UI."
+    },
+    {
+      "package": "com.android.settings",
+      "name": "AOSP Settings",
+      "group": "core",
+      "reason": "Fallback settings app on some Android TV builds."
+    },
+    {
+      "package": "com.android.packageinstaller",
+      "name": "Package Installer",
+      "group": "core",
+      "reason": "Required to install or update APKs (including IPTV updates)."
+    },
+    {
+      "package": "com.google.android.packageinstaller",
+      "name": "Google Package Installer",
+      "group": "core",
+      "reason": "Required to install or update APKs on Google TV builds."
+    },
+    {
+      "package": "com.google.android.permissioncontroller",
+      "name": "Permission Controller",
+      "group": "core",
+      "reason": "Runtime permission grants; disabling it breaks screen capture and input."
+    },
+    {
+      "package": "com.android.providers.settings",
+      "name": "Settings Provider",
+      "group": "core",
+      "reason": "Backing store for every settings put/get command."
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+---
+name: tv-remote-setup
+description: Sideloads RustDesk onto a Fire TV Stick or Android TV via ADB and configures unattended screen capture (PROJECT_MEDIA), Accessibility input control, and sleep prevention, after verifying the device with scripts/tv.py.
+---
+
+# Unattended Remote Access Setup (RustDesk)
+
+Use this skill to install or repair visual remote control so you can see and operate the TV without
+asking anyone at home to accept a recording prompt.
+
+Run `--dry-run` on the checks below to preview without a live device.
+
+## 1. Verify the device and pick the right APK
+```bash
+python scripts/tv.py doctor --device <name>
+```
+`doctor` prints the CPU ABI. Then, in `./apk/`, choose the RustDesk build that matches:
+`arm64-v8a` / `aarch64` -> `arm64`, `armeabi-v7a` -> `armv7`.
+If the APK is missing, ask the user to download the matching release from
+`https://github.com/rustdesk/rustdesk/releases` into `./apk/`. Never install an APK whose
+architecture does not match.
+
+## 2. Install RustDesk
+```bash
+adb install -r ./apk/<rustdesk-apk-file>.apk
+```
+`-r` reinstalls over an existing copy and keeps its settings and ID.
+
+## 3. Grant unattended screen capture (`PROJECT_MEDIA`)
+Prevents the *"RustDesk will start capturing everything that's displayed on your screen"* dialog
+on every connection:
+```bash
+adb shell appops set com.carriez.flutter_hbb PROJECT_MEDIA allow
+adb shell appops get com.carriez.flutter_hbb PROJECT_MEDIA   # must report: allow
+```
+
+## 4. Enable the Accessibility service for input
+Inspect what is already enabled so nothing is overwritten:
+```bash
+adb shell settings get secure enabled_accessibility_services
+adb shell dumpsys package com.carriez.flutter_hbb | grep -i InputService
+```
+Append the RustDesk component (normally
+`com.carriez.flutter_hbb/com.carriez.flutter_hbb.InputService`) to the existing value:
+```bash
+adb shell settings put secure enabled_accessibility_services <existing>:com.carriez.flutter_hbb/com.carriez.flutter_hbb.InputService
+adb shell settings put secure accessibility_enabled 1
+```
+
+## 5. Prevent deep sleep and Wi-Fi dropouts
+```bash
+adb shell settings put secure sleep_timeout 0
+adb shell settings put system screen_off_timeout 2147483647
+```
+
+## 6. Launch and hand over
+```bash
+python scripts/tv.py launch iptv --device <name>   # prove input works on a real app
+python scripts/tv.py screenshot --device <name>    # confirm what the user sees
+```
+Ask the user to set a **permanent password** in RustDesk's Security settings, enable **Start
+Service**, and store the 9-digit RustDesk ID in `config/devices.json`.
+
+RustDesk (`com.carriez.flutter_hbb`) and Tailscale (`com.tailscale.ipn`) are in
+`data/protected-packages.json`: no cleanup command may ever disable them.
