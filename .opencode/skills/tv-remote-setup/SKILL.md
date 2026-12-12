@@ -123,6 +123,18 @@ python scripts/tv.py screenshot                                # QR + device cod
 Login is a **user action**: they scan the QR or type the device code under
 `login.tailscale.com/admin/machines` -> *Add device*. Never type the code into chat, files or
 commits - point at the TV screen.
+
+Verify it really came up instead of trusting the toggle:
+
+```bash
+adb shell "ip -o addr show | grep -i tun"        # tun1 with a 100.x.y.z/32 address
+adb shell "ping -c 2 puerta-pc"                  # MagicDNS resolves tailnet names
+adb shell "ping -c 2 8.8.8.8"                    # plain internet still works
+```
+
+A yellow *Health warnings -> DNS unavailable* badge is **cosmetic** when those two pings succeed:
+the app's DNS check fails but MagicDNS and system resolution work. Confirm with the pings before
+touching anything. If the pings fail, fix DNS in the Tailscale admin console instead of the TV.
 Ask the user to set a **permanent password** in RustDesk's Security settings, enable **Start
 Service**, and store the 9-digit RustDesk ID in `config/devices.json`.
 
