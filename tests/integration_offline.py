@@ -87,6 +87,20 @@ INSTALLED = {
     "com.amazon.tv.settings",
 }
 
+# Device state the remote-access checks read back.
+REMOTE_SETTINGS = {
+    "enabled_accessibility_services":
+        "com.carriez.flutter_hbb/com.carriez.flutter_hbb.InputService",
+    "accessibility_enabled": "1",
+    "screen_off_timeout": "2147483647",
+    "sleep_timeout": "0",
+}
+
+REMOTE_VERSIONS = {
+    "com.carriez.flutter_hbb": "1.5.5",
+    "com.tailscale.ipn": "1.106.5",
+}
+
 
 class FakeAdb:
     """Stateful stand-in for the adb binary."""
@@ -95,7 +109,9 @@ class FakeAdb:
         self.enabled = set(INSTALLED)
         self.disabled = set()
         self.calls = []
-        self.settings = {}
+        self.settings = dict(REMOTE_SETTINGS)
+        self.appops = {"PROJECT_MEDIA": "allow"}
+        self.doze_whitelist = {"com.carriez.flutter_hbb", "com.tailscale.ipn"}
         self.verbose = verbose
 
     # -- callable alias so it can be dropped in for subprocess.run ------------
@@ -142,6 +158,16 @@ class FakeAdb:
         if command == "settings" and rest[:2] == ["put", "global"]:
             self.settings[rest[2]] = rest[3]
             return ok()
+        if command == "settings" and rest[:1] == ["get"] and len(rest) >= 3:
+            return ok(self.settings.get(rest[2], "null") + "\n")
+        if command == "dumpsys" and rest[:1] == ["package"] and len(rest) >= 2:
+            package = rest[1]
+            return ok("Packages:\n  Package [{0}]\n    versionName={1}\n".format(
+                package, REMOTE_VERSIONS.get(package, "0.0")))
+        if command == "appops" and rest[:1] == ["get"] and len(rest) >= 3:
+            return ok("{0}: {1}\n".format(rest[2], self.appops.get(rest[2], "default")))
+        if command == "cmd" and rest[:2] == ["deviceidle", "whitelist"]:
+            return ok("".join("user,{0},10000\n".format(p) for p in sorted(self.doze_whitelist)))
         if command == "pm" and rest[:1] == ["disable-user"]:
             package = rest[-1]
             if package == "com.amazon.device.metrics":
@@ -286,6 +312,23 @@ def main(argv=None):
         shots = sorted((sandbox.path / "screenshots").glob("tv-gran-tv-*.png"))
         suite.check("screenshot", rc == 0 and bool(shots) and shots[-1].read_bytes() == PNG,
                     "{0} bytes".format(shots[-1].stat().st_size) if shots else "none")
+
+        rc = tv.main(["remote-check"])
+        suite.check("remote-check exit", rc == 0)
+        suite.check("remote-check sees both apps", bool(fake.calls)
+                    and any("dumpsys" in c for c in fake.calls)
+                    and any("deviceidle" in c for c in fake.calls))
+
+        fake.appops["PROJECT_MEDIA"] = "deny"
+        fake.doze_whitelist.discard("com.tailscale.ipn")
+        rc = tv.main(["remote-check"])
+        suite.check("remote-check catches drift", rc == 1,
+                    "exit {0} with capture denied and doze gap".format(rc))
+        fake.appops["PROJECT_MEDIA"] = "allow"
+        fake.doze_whitelist.add("com.tailscale.ipn")
+        suite.check("remote-check is read-only",
+                    "com.carriez.flutter_hbb" in fake.enabled
+                    and fake.settings.get("screen_off_timeout") == "2147483647")
 
         targeted = [c for c in fake.calls if c[:2] == ["adb", "-s"]]
         listings = [c for c in fake.calls if c[1:] == ["devices"]]

@@ -62,6 +62,7 @@ Global flags work before or after the subcommand: `--device <name>`, `--dry-run`
 | `iptv-update --apk <path_or_url>` | Downloads if needed, installs with `adb install -r -d`, force-stops and relaunches IPTV. |
 | `launch <youtube\|netflix\|iptv>` | Resolves the package from `config/apps.json` and launches it. |
 | `screenshot` | Captures the framebuffer to `screenshots/tv-<device>-<timestamp>.png`. |
+| `remote-check` | Audits unattended access: both apps installed, `PROJECT_MEDIA` grant, accessibility service, screen timeout, Doze exemption. Exit `1` on drift. |
 
 `--dry-run` prints the exact `adb` command lines, writes nothing, and never connects to a device — so the whole toolkit can be developed and tested with no TV attached.
 
@@ -114,7 +115,8 @@ Slash commands in `.opencode/commands/`: **`/tv-status`**, **`/tv-clean`**, **`/
 ## Repository layout
 
 ```
-scripts/tv.py              CLI: doctor, backup, simplify, restore, iptv-update, launch, screenshot
+scripts/tv.py              CLI: doctor, backup, simplify, restore, iptv-update, launch, screenshot,
+                           remote-check
 data/                      protected + curated bloatware datasets
 tests/validate_repo.py     repository + CLI validation suite
 .opencode/skills/          agent playbooks (tv-remote-setup, tv-simplify-debloat, tv-iptv-rescue, tv-quick-assist)

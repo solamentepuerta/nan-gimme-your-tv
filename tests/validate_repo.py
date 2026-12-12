@@ -37,6 +37,7 @@ CLI_MATRIX = (
     ("launch youtube", ["launch", "youtube"]),
     ("screenshot", ["screenshot"]),
     ("restore --backup <file>", ["restore", "--backup", "backups/enabled-packages-example.txt"]),
+    ("remote-check", ["remote-check"]),
 )
 
 

@@ -603,6 +603,122 @@ def cmd_screenshot(args):
     return 0
 
 
+REMOTE_PACKAGES = (
+    ("rustdesk", "com.carriez.flutter_hbb"),
+    ("tailscale", "com.tailscale.ipn"),
+)
+
+
+def installed_set(adb):
+    packages = set()
+    for line in adb.text("pm", "list", "packages").splitlines():
+        line = line.strip()
+        if line.startswith("package:"):
+            packages.add(line[len("package:"):])
+    return packages
+
+
+def package_version(adb, package):
+    for line in adb.text("dumpsys", "package", package).splitlines():
+        line = line.strip()
+        if line.startswith("versionName="):
+            return line.split("=", 1)[1].strip()
+    return ""
+
+
+def appops_value(adb, package, operation):
+    """Return the mode appops reports for one operation ('' when unset)."""
+    _, output = adb.try_shell("appops", "get", package, operation)
+    for line in output.splitlines():
+        line = line.strip()
+        if line.startswith(operation + ":"):
+            return line.split(":", 1)[1].strip().split(";")[0].strip()
+    return ""
+
+
+def cmd_remote_check(args):
+    """Verify that unattended remote access survives reboots and debloat runs."""
+    device_name, device, _ = resolve_device(args.device)
+    serial = args.serial or device_serial(device)
+    adb = Adb(dry_run=args.dry_run, serial=serial_for(serial))
+    print("device        : {0}".format(device_name))
+
+    if args.dry_run:
+        for _, package in REMOTE_PACKAGES:
+            adb.shell("dumpsys", "package", package)
+        adb.shell("pm", "list", "packages")
+        adb.shell("appops", "get", REMOTE_PACKAGES[0][1], "PROJECT_MEDIA")
+        adb.shell("settings", "get", "secure", "enabled_accessibility_services")
+        adb.shell("settings", "get", "secure", "accessibility_enabled")
+        adb.shell("settings", "get", "system", "screen_off_timeout")
+        adb.shell("settings", "get", "secure", "sleep_timeout")
+        adb.shell("cmd", "deviceidle", "whitelist")
+        adb.shell("settings", "get", "global", "window_animation_scale")
+        print("result        : DRY-RUN (read-only checks, nothing changed)")
+        return 0
+
+    installed = installed_set(adb)
+    problems = []
+    warnings = []
+
+    for label, package in REMOTE_PACKAGES:
+        if package in installed:
+            print("{0:<13} : installed {1}".format(
+                label, package_version(adb, package) or "(version unknown)"))
+        else:
+            print("{0:<13} : NOT INSTALLED".format(label))
+            problems.append("{0} not installed".format(label))
+
+    rustdesk = REMOTE_PACKAGES[0][1]
+    capture = appops_value(adb, rustdesk, "PROJECT_MEDIA")
+    if capture == "allow":
+        print("capture grant : PROJECT_MEDIA allow")
+    else:
+        print("capture grant : PROJECT_MEDIA {0} (expected allow)".format(
+            capture or "unset"))
+        problems.append("screen capture not pre-granted")
+
+    accessibility = adb.text("settings", "get", "secure", "enabled_accessibility_services")
+    accessibility_on = adb.text("settings", "get", "secure", "accessibility_enabled")
+    if rustdesk + "/" in accessibility and accessibility_on == "1":
+        print("accessibility : enabled ({0})".format(rustdesk))
+    else:
+        print("accessibility : missing {0} (input will not work)".format(rustdesk))
+        problems.append("accessibility service disabled")
+
+    screen = adb.text("settings", "get", "system", "screen_off_timeout")
+    sleep_timeout = adb.text("settings", "get", "secure", "sleep_timeout")
+    keep_awake = screen.isdigit() and int(screen) >= 1800000
+    print("screen awake  : screen_off_timeout={0} sleep_timeout={1}".format(
+        screen or "?", sleep_timeout or "?"))
+    if not keep_awake:
+        warnings.append("screen turns off early; the remote view goes black")
+
+    _, whitelist = adb.try_shell("cmd", "deviceidle", "whitelist")
+    exempt = [label for label, package in REMOTE_PACKAGES if package in whitelist]
+    print("doze exempt   : {0}".format(", ".join(exempt) or "none"))
+    if len(exempt) != len(REMOTE_PACKAGES):
+        problems.append("apps not exempt from Doze (can be killed in standby)")
+
+    scale = adb.text("settings", "get", "global", "window_animation_scale")
+    print("animations    : window_animation_scale={0}".format(scale or "?"))
+
+    protected = load_protected()
+    unprotected = [p for _, p in REMOTE_PACKAGES if p not in protected]
+    if unprotected:
+        warnings.append("not in data/protected-packages.json: " + ", ".join(unprotected))
+
+    for warning in warnings:
+        print("warning       : {0}".format(warning))
+    if problems:
+        print("problems      : {0}".format("; ".join(problems)))
+        print("result        : NEEDS ATTENTION")
+        return 1
+    print("problems      : none")
+    print("result        : OK")
+    return 0
+
+
 def device_serial(device):
     host = device.get("ip") or device.get("host")
     port = device.get("adb_port") or 5555
@@ -699,6 +815,13 @@ def build_parser():
         "screenshot", parents=[common], help="capture the framebuffer to screenshots/"
     )
     screenshot.set_defaults(func=cmd_screenshot)
+
+    remote = subparsers.add_parser(
+        "remote-check",
+        parents=[common],
+        help="verify RustDesk/Tailscale stay reachable (capture grant, accessibility, Doze)",
+    )
+    remote.set_defaults(func=cmd_remote_check)
 
     return parser
 

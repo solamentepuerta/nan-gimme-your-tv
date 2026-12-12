@@ -59,6 +59,36 @@ python scripts/tv.py launch iptv --device <name>   # prove input works on a real
 python scripts/tv.py screenshot --device <name>    # confirm what the user sees
 ```
 
+## 7. Keep it working (survives reboots and debloat runs)
+
+Both apps are in `data/protected-packages.json`, so `simplify` and `restore` never touch them.
+On the device, exempt them from Doze so Fire OS cannot kill them in standby:
+
+```bash
+adb shell cmd deviceidle whitelist +com.carriez.flutter_hbb
+adb shell cmd deviceidle whitelist +com.tailscale.ipn
+adb shell cmd deviceidle whitelist          # must list both under "user,"
+```
+
+Then verify the whole stack with one command:
+
+```bash
+python scripts/tv.py remote-check --device <name>   # exit 0 and "problems: none"
+```
+
+What each check protects against:
+
+| Check | Breaks when |
+| :--- | :--- |
+| apps installed | an OTA or a wipe removes them |
+| `PROJECT_MEDIA allow` | the user taps *Detener servicio* or clears app data - capture prompt returns |
+| accessibility service | Fire OS drops it after an update - keys/clicks stop working |
+| `screen_off_timeout` / `sleep_timeout` | a settings reset - the remote view goes black |
+| Doze exemption | standby kills the process - the TV looks offline until someone opens the app |
+
+Things that do **not** survive on their own: the one-time password (changes on service restart), so
+read it from the TV; and the app must have been opened once after a factory reset.
+
 ## Field notes (Fire OS 7, verified live)
 
 - The dialog ordering on first launch is: anti-scam countdown -> *Start service*. The permanent
@@ -74,6 +104,12 @@ python scripts/tv.py screenshot --device <name>    # confirm what the user sees
   `monkey -p com.carriez.flutter_hbb -c android.intent.category.LAUNCHER 1` instead of pressing BACK.
 - Read the ID from the **Compartir pantalla / Share screen** tab, not the "Conexión" tab (that one
   is for connecting out).
+- The password is the **one-time password** on that same tab. It is *not* per connection: it stays
+  valid until you tap the refresh icon or the service restarts (reboot, *Detener servicio*).
+  Android RustDesk has **no permanent password** - there is no such setting in `Ajustes`, and the
+  config lives in `/data/data/com.carriez.flutter_hbb` which is unreadable without root. So: read the
+  code off the TV screen and save it in the controlling RustDesk client. If the client connects
+  without it, the TV shows a *¿Aceptas?* dialog instead.
 - The pre-connection warning screen must be cleared once ("No mostrar de nuevo"): the accept button
   is bottom-right of the dialog.
 

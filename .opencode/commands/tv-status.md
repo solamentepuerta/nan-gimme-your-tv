@@ -27,6 +27,15 @@ Target device: `$ARGUMENTS` (if empty, use the `default_device` in `config/devic
 
    Note: DRM video in Netflix may appear black; menus, dialogs and errors stay visible.
 
-4. Summarise: platform (`fireos` / `androidtv`), CPU ABI, free RAM, free `/data`, foreground app,
+4. Check that remote access is still wired up (capture grant, accessibility, Doze exemption):
+
+   ```bash
+   python scripts/tv.py remote-check $ARGUMENTS
+   ```
+
+   If it exits `1` or prints `NEEDS ATTENTION`, reapply the missing piece from the
+   `tv-remote-setup` skill - never "fix" it by reinstalling over the existing app.
+
+5. Summarise: platform (`fireos` / `androidtv`), CPU ABI, free RAM, free `/data`, foreground app,
    and whether YouTube, Netflix and IPTV packages resolve from `config/apps.json`.
    Flag any package still set to `com.example.*`.
