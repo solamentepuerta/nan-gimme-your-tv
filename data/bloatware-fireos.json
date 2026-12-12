@@ -74,6 +74,69 @@
       "description": "Regional ad-supported streaming app; unused in most households."
     },
     {
+      "package": "com.amazon.shoptv.firetv.client",
+      "name": "Amazon Shopping (Fire TV)",
+      "category": "shopping",
+      "risk": "safe",
+      "description": "Fire TV shopping client that runs alongside shoptv.client on Fire OS 7."
+    },
+    {
+      "package": "com.amazon.tv.acr",
+      "name": "Amazon ACR",
+      "category": "telemetry",
+      "risk": "safe",
+      "description": "Automatic Content Recognition: fingerprints what is played and reports viewing data upstream."
+    },
+    {
+      "package": "com.amazon.ftvads.deeplinking",
+      "name": "Fire TV Ads Deeplinking",
+      "category": "ads",
+      "risk": "safe",
+      "description": "Turns home-screen ad tiles into deep links that preload the promoted app."
+    },
+    {
+      "package": "com.amazon.hybridadidservice",
+      "name": "Hybrid Ad ID Service",
+      "category": "ads",
+      "risk": "safe",
+      "description": "Serves the advertising identifier used to target and measure Fire TV ads."
+    },
+    {
+      "package": "com.amazon.media.recommendations",
+      "name": "Amazon Media Recommendations",
+      "category": "ui",
+      "risk": "safe",
+      "description": "Background recommendation sync that repopulates the home-screen rows."
+    },
+    {
+      "package": "com.amazon.tahoe",
+      "name": "Amazon Drive",
+      "category": "media",
+      "risk": "safe",
+      "description": "Cloud storage client; irrelevant on a television."
+    },
+    {
+      "package": "com.amazon.bueller.music",
+      "name": "Amazon Music",
+      "category": "media",
+      "risk": "safe",
+      "description": "Amazon Music TV client. Disable only if nobody plays music on the TV."
+    },
+    {
+      "package": "com.amazon.bueller.photos",
+      "name": "Amazon Photos",
+      "category": "media",
+      "risk": "safe",
+      "description": "Photo slideshow/backup client; rarely used on a TV."
+    },
+    {
+      "package": "com.amazon.gamehub",
+      "name": "Amazon Game Hub",
+      "category": "misc",
+      "risk": "safe",
+      "description": "Games storefront and overlay; useless without a controller."
+    },
+    {
       "package": "com.amazon.device.software.ota",
       "name": "Fire OS OTA Updater",
       "category": "ota",

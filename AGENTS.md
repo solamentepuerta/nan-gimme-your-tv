@@ -24,8 +24,9 @@ common flows.
    user confirmation.
 2. Never disable, force-stop or uninstall a package listed in
    `data/protected-packages.json` (RustDesk, Tailscale, launchers, settings, Play Services).
-3. Never create, edit or overwrite `config/devices.json` or `config/apps.json`; only touch
-   `*.example.json`. `--dry-run` never needs a real device or real config.
+3. Never overwrite a `config/*.json` the user maintains; `*.example.json` exists only as a schema
+   reference. Creating a personal `config/*.json` for a real TV is the documented setup step.
+   `--dry-run` never needs a real device or real config.
 4. Never `adb connect` to an IP, or probe a live TV, during development, tests or validation.
 5. Never invent package names: add curated entries to `data/bloatware-<platform>.json`
    (`package`, `name`, `category`, `risk`, `description`) and re-run the validator.

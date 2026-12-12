@@ -143,8 +143,11 @@ class FakeAdb:
             self.settings[rest[2]] = rest[3]
             return ok()
         if command == "pm" and rest[:1] == ["disable-user"]:
-            self.enabled.discard(rest[-1])
-            self.disabled.add(rest[-1])
+            package = rest[-1]
+            if package == "com.amazon.device.metrics":
+                return FakeResult(255, b"", b"java.lang.SecurityException: Cannot disable a protected package: " + package.encode())
+            self.enabled.discard(package)
+            self.disabled.add(package)
             return ok("Success\n")
         if command == "pm" and rest[:1] == ["enable"]:
             self.enabled.add(rest[-1])
@@ -248,6 +251,8 @@ def main(argv=None):
         suite.check("simplify exit", rc == 0)
         suite.check("simplify skips protected", not (set(targets) & protected),
                     "{0} disabled, 0 protected".format(len(targets)))
+        suite.check("simplify tolerates OS-protected",
+                    "com.amazon.device.metrics" not in fake.disabled)
         suite.check("simplify respects level", set(targets) <= safe)
         suite.check("simplify sets animations",
                     all(fake.settings.get(name) == "0" for name in tv.ANIMATION_SETTINGS),

@@ -35,6 +35,9 @@ python scripts/tv.py simplify --level safe --device <name>
   diagnostics, ads, unused store apps) that are actually installed and currently enabled.
 - Uses `pm disable-user --user 0` only. It never uninstalls, never clears data, and never touches
   a protected package.
+- Fire OS may refuse some packages at the OS level (`SecurityException: Cannot disable a protected
+  package`). Those are reported as `os-protected` and skipped, and the run continues — a refusal is
+  normal, not a failure. If it reports `PARTIAL`, send the exact list back to the user.
 
 ## Step 4: Aggressive pass (explicit request only)
 ```bash

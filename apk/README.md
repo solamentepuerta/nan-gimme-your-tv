@@ -23,13 +23,16 @@ Never fall back to sideloading a mismatched build — download the right one.
 | `rustdesk-1.5.5-armv7-signed.apk` | `com.carriez.flutter_hbb` | 1.5.5 (1073) | `8A59D476576EB7B5F5540AA4CCB33326AD520A297DFEFC975BB28F90648A1F38` |
 | `rustdesk-1.5.5-x86_64-signed.apk` | `com.carriez.flutter_hbb` | 1.5.5 | `45D7A83502EF6DB51BB59F3E513B4ED074B88EC9FD6750A3B24C294D2FE8673B` |
 | `SmartTube_stable_32.80_arm64-v8a.apk` | `org.smarttube.stable` | 32.80 (2470) | `C1E1DFDF51AEADF7DC90A27EE2E28BD885DAD6A4991D4B8084045A4E3A8F7AD4` |
+| `tailscale-android-universal-1.106.5.apk` | `com.tailscale.ipn` | 1.106.5 (minSdk 26) | `CE73D191002A293C4587C6AAF54574F321B37728B6CE491BCEE6BFAEB9F98DFE` |
+| `xuper-nf-4.35.1.apk` | `com.android.mgstxNF` | 4.35.1 (43501) | `0B76F3891D858FA55B9AD6FFFEF4F47A4CDEEE910F036D6B3322287130B9B333` |
 
 Sources (official release pages only):
 
 - RustDesk: <https://github.com/rustdesk/rustdesk/releases> — signer `CN=zhou huabing, O=carriez`
 - SmartTube: <https://github.com/yuliskov/SmartTube/releases> — signer `CN=Yurii L, O=SmartTube`
-- IPTV: household-specific. Put it here as `iptv-latest.apk` and set the real package in
-  `config/apps.json` (`apps.iptv.packages.<fireos|androidtv>`).
+- Tailscale: <https://pkgs.tailscale.com/stable/> (universal APK) — signer `O=Google Inc.` (Play signing)
+- IPTV: household-specific. Pull it off the TV with `adb shell pm path <pkg>` + `adb pull`, keep it
+  here as `xuper-nf-latest.apk`, and set the real package in `config/apps.json`.
 
 Verify a download before installing:
 

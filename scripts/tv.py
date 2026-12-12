@@ -221,6 +221,14 @@ class Adb:
             return ""
         return completed.stdout.decode("utf-8", "replace").strip()
 
+    def try_shell(self, *parts):
+        """Run a shell command without raising; return (exit_code, combined_output)."""
+        completed = self.shell(*parts, capture=True, allow_fail=True)
+        if completed is None:
+            return 0, ""
+        output = (completed.stdout or b"") + (completed.stderr or b"")
+        return completed.returncode, output.decode("utf-8", "replace").strip()
+
 
 # ------------------------------------------------------------- shared steps
 
@@ -431,16 +439,41 @@ def cmd_simplify(args):
             print("installed     : {0} candidate(s) not installed on this device".format(missing))
 
     disabled = 0
+    refused_by_os = []
+    failed = []
     for entry in targets:
         print("  - {0} [{1}] {2}".format(entry["package"], entry["category"], entry["name"]))
-        adb.shell("pm", "disable-user", "--user", "0", entry["package"])
-        disabled += 1
+        code, output = adb.try_shell(
+            "pm", "disable-user", "--user", "0", entry["package"]
+        )
+        if code == 0:
+            disabled += 1
+            continue
+        reason = "unknown error"
+        if "protected package" in output:
+            reason = "refused by Fire OS (protected package)"
+        elif "Unknown package" in output:
+            reason = "not installed"
+        elif output:
+            reason = output.splitlines()[0][:120]
+        if "refused by Fire OS" in reason or "not installed" in reason:
+            refused_by_os.append(entry["package"])
+            print("  ! skipped: {0}".format(reason))
+        else:
+            failed.append((entry["package"], reason))
+            print("  ! failed : {0}".format(reason))
 
     print("disabled      : {0} package(s)".format(disabled))
+    if refused_by_os:
+        print("os-protected  : {0} refused by the device ({1})".format(
+            len(refused_by_os), ", ".join(refused_by_os)))
+    if failed:
+        print("failed        : {0}".format(
+            ", ".join("{0} ({1})".format(pkg, why) for pkg, why in failed)))
     if skipped_protected:
         print("protected     : {0} candidate(s) refused".format(skipped_protected))
-    print("result        : OK")
-    return 0
+    print("result        : {0}".format("OK" if not failed else "PARTIAL"))
+    return 0 if not failed else 1
 
 
 def cmd_restore(args):
@@ -473,14 +506,25 @@ def cmd_restore(args):
     targets = [pkg for pkg in packages if pkg not in protected]
 
     print("backup        : {0} ({1} package(s))".format(path, len(packages)))
+    restored = 0
+    failed = []
     for package in targets:
-        adb.shell("pm", "enable", package)
-    print("restored      : {0} package(s)".format(len(targets)))
+        code, output = adb.try_shell("pm", "enable", package)
+        if code == 0:
+            restored += 1
+        else:
+            reason = output.splitlines()[0][:120] if output else "unknown error"
+            failed.append((package, reason))
+            print("  ! failed: {0} ({1})".format(package, reason))
+    print("restored      : {0} package(s)".format(restored))
+    if failed:
+        print("failed        : {0}".format(
+            ", ".join("{0} ({1})".format(pkg, why) for pkg, why in failed)))
 
     print("animations    : set all three scales to 1")
     set_animations(adb, 1)
-    print("result        : OK")
-    return 0
+    print("result        : {0}".format("OK" if not failed else "PARTIAL"))
+    return 0 if not failed else 1
 
 
 def cmd_iptv_update(args):
