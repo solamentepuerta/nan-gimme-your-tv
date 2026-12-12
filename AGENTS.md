@@ -40,4 +40,5 @@ common flows.
 | `config/*.example.json` | schema reference for devices and apps |
 
 ## Verify
-`python tests/validate_repo.py` must exit 0 before any commit.
+`python tests/validate_repo.py` and `python tests/integration_offline.py` must both exit 0
+before any commit.

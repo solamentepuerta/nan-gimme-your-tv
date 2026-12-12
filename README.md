@@ -43,7 +43,8 @@ python scripts/tv.py simplify --level safe --device gran-tv
 Validate the whole repository at any time:
 
 ```bash
-python tests/validate_repo.py
+python tests/validate_repo.py       # datasets, skills, commands, dry-run matrix
+python tests/integration_offline.py # real code paths against a fake adb, no TV needed
 ```
 
 ---
