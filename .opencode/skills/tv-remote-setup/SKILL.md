@@ -58,6 +58,35 @@ adb shell settings put system screen_off_timeout 2147483647
 python scripts/tv.py launch iptv --device <name>   # prove input works on a real app
 python scripts/tv.py screenshot --device <name>    # confirm what the user sees
 ```
+
+## Field notes (Fire OS 7, verified live)
+
+- The dialog ordering on first launch is: anti-scam countdown -> *Start service*. The permanent
+  grant comes from `PROJECT_MEDIA allow`; a **one-time password** is shown next to the ID, which is
+  what you actually use to connect.
+- If the app asks for a **log folder** and the picker never appears, that is Fire OS 7 having no
+  `OPEN_DOCUMENT_TREE` handler (`cmd package query-activities` finds nothing,
+  `com.amazon.ftv.profilepicker` does not count). Dismiss it — logs are optional, capture still
+  works. Do not waste taps trying to satisfy the picker.
+- `pm grant ... READ_EXTERNAL_STORAGE` fails with *has not requested permission*: the manifest does
+  not declare it. Ignore, do not chase it.
+- `input keyevent 4` (BACK) leaves RustDesk for the Fire TV settings screen. Relaunch with
+  `monkey -p com.carriez.flutter_hbb -c android.intent.category.LAUNCHER 1` instead of pressing BACK.
+- Read the ID from the **Compartir pantalla / Share screen** tab, not the "Conexión" tab (that one
+  is for connecting out).
+- The pre-connection warning screen must be cleared once ("No mostrar de nuevo"): the accept button
+  is bottom-right of the dialog.
+
+## Tailscale (optional VPN, same 3 steps)
+
+```bash
+adb install -r ./apk/tailscale-android-universal-1.106.5.apk   # universal, minSdk 26
+adb shell monkey -p com.tailscale.ipn -c android.intent.category.LAUNCHER 1
+python scripts/tv.py screenshot                                # QR + device code on screen
+```
+Login is a **user action**: they scan the QR or type the device code under
+`login.tailscale.com/admin/machines` -> *Add device*. Never type the code into chat, files or
+commits - point at the TV screen.
 Ask the user to set a **permanent password** in RustDesk's Security settings, enable **Start
 Service**, and store the 9-digit RustDesk ID in `config/devices.json`.
 
