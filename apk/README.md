@@ -32,7 +32,7 @@ Sources (official release pages only):
 - RustDesk: <https://github.com/rustdesk/rustdesk/releases> — signer `CN=zhou huabing, O=carriez`
 - SmartTube: <https://github.com/yuliskov/SmartTube/releases> — signer `CN=Yurii L, O=SmartTube`
 - Tailscale: <https://pkgs.tailscale.com/stable/> (universal APK) — signer `O=Google Inc.` (Play signing)
-- IPTV: household-specific. Pull it off the TV with `adb shell pm path <pkg>` + `adb pull`, keep it
+- IPTV: <http://aftv.news/1112481> household-specific. Pull it off the TV with `adb shell pm path <pkg>` + `adb pull`, keep it
   here as `xuper-nf-latest.apk`, and set the real package in `config/apps.json`.
 
 Verify a download before installing:
