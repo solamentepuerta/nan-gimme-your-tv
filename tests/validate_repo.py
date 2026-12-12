@@ -248,6 +248,26 @@ def check_agents_md():
     return "{0} lines".format(len(lines))
 
 
+def check_saferails():
+    path = ROOT / "SAFERAILS.md"
+    if not path.exists():
+        raise CheckError("missing SAFERAILS.md")
+    text = path.read_text(encoding="utf-8")
+    rails = [line for line in text.splitlines() if line.startswith("## S")]
+    if len(rails) < 10:
+        raise CheckError("SAFERAILS.md has {0} rails, expected at least 10".format(len(rails)))
+    for heading in rails:
+        name = heading.split(" - ", 1)[0][3:]
+        window = text.split(heading, 1)[1][:2000]
+        for field in ("**Rail.**", "**Enforced by.**"):
+            if field not in window:
+                raise CheckError("{0} is missing {1}".format(name, field))
+    agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+    if "SAFERAILS.md" not in agents:
+        raise CheckError("AGENTS.md does not reference SAFERAILS.md")
+    return "{0} rails, each with a rule and an enforcement".format(len(rails))
+
+
 def check_config_examples():
     for name in ("devices", "apps"):
         example = CONFIG_DIR / "{0}.example.json".format(name)
@@ -325,6 +345,7 @@ CHECKS = (
     ("skill frontmatter", check_skills),
     ("slash commands", check_commands),
     ("AGENTS.md size", check_agents_md),
+    ("safety rails", check_saferails),
     ("config examples", check_config_examples),
     ("CLI dry-run matrix", check_cli_dry_run),
     ("CLI offline safety", check_cli_offline),

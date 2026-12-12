@@ -32,10 +32,16 @@ common flows.
    (`package`, `name`, `category`, `risk`, `description`) and re-run the validator.
 6. Never paste credentials, playlists, tokens or RustDesk IDs into chat, code or commits.
 
+## Rails (each one is a mistake already made - see `SAFERAILS.md`)
+1. Never `force-stop`, clear or reinstall RustDesk/Tailscale on a live TV. If it happens, restart
+   the capture service and prove it with `python scripts/tv.py remote-check` (non-zero = broken).
+2. A "yes" from an earlier turn is not a yes: one mutating command per confirmation, then verify.
+3. Never widen the `safe` tier of a bloatware dataset on your own judgement - the household picks.
+
 ## Layout
 | Path | Purpose |
 | :--- | :--- |
-| `scripts/tv.py` | doctor · backup · simplify · restore · iptv-update · launch · screenshot |
+| `scripts/tv.py` | doctor · backup · simplify · restore · iptv-update · launch · screenshot · remote-check |
 | `data/` | protected packages + curated Fire OS / Android TV bloatware datasets |
 | `.opencode/skills/`, `.opencode/commands/` | agent playbooks and slash commands |
 | `config/*.example.json` | schema reference for devices and apps |

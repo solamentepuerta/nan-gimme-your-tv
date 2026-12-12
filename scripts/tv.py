@@ -648,6 +648,7 @@ def cmd_remote_check(args):
             adb.shell("dumpsys", "package", package)
         adb.shell("pm", "list", "packages")
         adb.shell("appops", "get", REMOTE_PACKAGES[0][1], "PROJECT_MEDIA")
+        adb.shell("dumpsys", "media_projection")
         adb.shell("settings", "get", "secure", "enabled_accessibility_services")
         adb.shell("settings", "get", "secure", "accessibility_enabled")
         adb.shell("settings", "get", "system", "screen_off_timeout")
@@ -677,6 +678,15 @@ def cmd_remote_check(args):
         print("capture grant : PROJECT_MEDIA {0} (expected allow)".format(
             capture or "unset"))
         problems.append("screen capture not pre-granted")
+
+    # A grant is not a running service: force-stopping the app leaves the
+    # permission in place while the capture session is gone.
+    projection = adb.text("dumpsys", "media_projection")
+    if rustdesk in projection:
+        print("capture live  : session open")
+    else:
+        print("capture live  : NOT RUNNING (open RustDesk and tap Iniciar Servicio)")
+        problems.append("capture service stopped")
 
     accessibility = adb.text("settings", "get", "secure", "enabled_accessibility_services")
     accessibility_on = adb.text("settings", "get", "secure", "accessibility_enabled")

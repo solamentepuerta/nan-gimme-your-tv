@@ -100,8 +100,13 @@ read it from the TV; and the app must have been opened once after a factory rese
   works. Do not waste taps trying to satisfy the picker.
 - `pm grant ... READ_EXTERNAL_STORAGE` fails with *has not requested permission*: the manifest does
   not declare it. Ignore, do not chase it.
-- `input keyevent 4` (BACK) leaves RustDesk for the Fire TV settings screen. Relaunch with
-  `monkey -p com.carriez.flutter_hbb -c android.intent.category.LAUNCHER 1` instead of pressing BACK.
+- `input keyevent 4` (BACK) **closes an open dialog** (that is how the useless log-folder prompt is
+  dismissed) but with no dialog open it leaves RustDesk for the Fire TV settings screen.
+- Restart after the app was stopped (reboot, force-stop, crash), in this exact order: launch it,
+  tab *Compartir pantalla*, tap **Iniciar Servicio**, BACK to dismiss *"Elija Android -> media para
+  guardar los archivos de registro"*, then **Aceptar** on the *"Habilitar la captura de pantalla..."*
+  warning. Then re-arm accessibility - force-stop clears `enabled_accessibility_services` - and
+  finish with `python scripts/tv.py remote-check` (must exit 0).
 - Read the ID from the **Compartir pantalla / Share screen** tab, not the "Conexión" tab (that one
   is for connecting out).
 - The password is the **one-time password** on that same tab. It is *not* per connection: it stays

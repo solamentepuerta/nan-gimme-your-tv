@@ -112,6 +112,7 @@ class FakeAdb:
         self.settings = dict(REMOTE_SETTINGS)
         self.appops = {"PROJECT_MEDIA": "allow"}
         self.doze_whitelist = {"com.carriez.flutter_hbb", "com.tailscale.ipn"}
+        self.projection = True
         self.verbose = verbose
 
     # -- callable alias so it can be dropped in for subprocess.run ------------
@@ -164,6 +165,12 @@ class FakeAdb:
             package = rest[1]
             return ok("Packages:\n  Package [{0}]\n    versionName={1}\n".format(
                 package, REMOTE_VERSIONS.get(package, "0.0")))
+        if command == "dumpsys" and rest[:1] == ["media_projection"]:
+            if not self.projection:
+                return ok("MEDIA PROJECTION MANAGER (dumpsys media_projection)\n")
+            return ok("MEDIA PROJECTION MANAGER (dumpsys media_projection)\n"
+                      "Media Projection: \n(com.carriez.flutter_hbb, uid=10027):"
+                      " TYPE_SCREEN_CAPTURE\n")
         if command == "appops" and rest[:1] == ["get"] and len(rest) >= 3:
             return ok("{0}: {1}\n".format(rest[2], self.appops.get(rest[2], "default")))
         if command == "cmd" and rest[:2] == ["deviceidle", "whitelist"]:
@@ -326,6 +333,13 @@ def main(argv=None):
                     "exit {0} with capture denied and doze gap".format(rc))
         fake.appops["PROJECT_MEDIA"] = "allow"
         fake.doze_whitelist.add("com.tailscale.ipn")
+
+        # Grant present but no live session: the 2026-12-12 outage.
+        fake.projection = False
+        rc = tv.main(["remote-check"])
+        suite.check("remote-check catches stopped service", rc == 1,
+                    "PROJECT_MEDIA allowed but service killed")
+        fake.projection = True
         suite.check("remote-check is read-only",
                     "com.carriez.flutter_hbb" in fake.enabled
                     and fake.settings.get("screen_off_timeout") == "2147483647")
